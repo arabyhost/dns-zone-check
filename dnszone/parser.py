@@ -5,7 +5,8 @@ from collections import namedtuple
 Token = namedtuple("Token", "text start end quoted")
 Fix = namedtuple("Fix", "label start end old new")
 Problem = namedtuple("Problem", "start end level message fix")
-Record = namedtuple("Record", "name type data ttl owner kind start end comment")
+# `origin` is what the names in the data belong to, `owner_origin` the same for the name itself: $ORIGIN can come between them.
+Record = namedtuple("Record", "name type data ttl owner kind start end comment origin owner_origin")
 Zone = namedtuple("Zone", "records problems origin")
 
 ERROR, WARNING, NOTE = "error", "warning", "note"
@@ -110,7 +111,7 @@ def parse(text, origin=""):
     origin = origin.strip(".").lower() or UNKNOWN
     zone = origin
     default_ttl = last_ttl = None
-    owner = None
+    owner = owner_origin = None
     for tokens, at_edge, comment in _entries(text, problems):
         first = tokens[0]
         if at_edge and first.text.startswith("$") and not first.quoted:
@@ -126,7 +127,7 @@ def parse(text, origin=""):
 
         rest = tokens
         if at_edge:
-            owner, rest = first, tokens[1:]
+            owner, owner_origin, rest = first, origin, tokens[1:]
         elif owner is None:
             problems.append(problem(first, "The line begins with a space, so it belongs to the name above it, and there is none."))
             continue
@@ -151,10 +152,13 @@ def parse(text, origin=""):
         if kind is None:
             continue
         if kind.text.upper() == "SOA" and origin == UNKNOWN and owner.text.endswith("."):
-            origin = zone = absolute(owner.text, "")
+            origin = zone = owner_origin = absolute(owner.text, "")
         last_ttl = ttl if ttl is not None else default_ttl if default_ttl is not None else last_ttl
         records.append(
-            Record(absolute(owner.text, origin), kind.text.upper(), rest, last_ttl, owner, kind, tokens[0].start, tokens[-1].end, comment)
+            Record(
+                absolute(owner.text, owner_origin), kind.text.upper(), rest, last_ttl, owner, kind,
+                tokens[0].start, tokens[-1].end, comment, origin, owner_origin,
+            )
         )
         if not rest:
             problems.append(problem(kind, "Nothing follows the record type."))

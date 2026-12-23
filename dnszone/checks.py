@@ -162,11 +162,11 @@ def _targets(record, zone, sets, complete, found):
     if is_ip(token.text):
         found.append(problem(token, "%s %s record points to a name, not to an address." % ("An" if record.type[0] in "MNAS" else "A", record.type)))
         return
-    if not _name(token, zone, found, "target"):
+    if not _name(token, record.origin, found, "target"):
         return
-    if _dot(token, zone, found, True):
+    if _dot(token, record.origin, found, True):
         return
-    full = absolute(token.text, zone)
+    full = absolute(token.text, record.origin)
     if record.type == "CNAME" and full == record.name:
         found.append(problem(token, "The name points to itself."))
         return
@@ -225,8 +225,8 @@ def check(text, origin=""):
     spf_records = {r.name: txt(r) for r in records if id(r) in good_texts and mail.is_spf(txt(r))}
 
     for r in records:
-        if _name(r.owner, base, found):
-            _dot(r.owner, base, found, False)
+        if _name(r.owner, r.owner_origin, found):
+            _dot(r.owner, r.owner_origin, found, False)
         _shape(r, base, found)
         _targets(r, base, sets, complete, found)
 

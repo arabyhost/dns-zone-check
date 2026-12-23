@@ -163,6 +163,14 @@ class Records(Case):
         self.one("@ 60 SOA ns1.example.net. admin 1 2 3 4 5\n@ 60 NS a.example.net.", "warning", "NS", "One name server", head=head)
         self.one("@ IN SOA other.example.net. admin 1 2 3 4 5", "error", "SOA", "only one SOA")
 
+    def test_names_after_another_origin(self):
+        self.none("$ORIGIN shop.example.com.\nwww CNAME web\nweb A 203.0.113.1")
+        self.one("$ORIGIN shop.example.com.\nwww CNAME web\n$ORIGIN example.com.\nweb A 203.0.113.1", "warning", "web", "web.shop.example.com is not in this zone")
+        self.one("$ORIGIN shop.example.com.\nwww CNAME www.shop.example.com", "error", "www.shop.example.com", "reads www.shop.example.com.shop.example.com.")
+        # A line without a name goes on with the name above it, wherever the origin is by then
+        names = [r.name for r in parse("$ORIGIN example.com.\nwww A 203.0.113.1\n$ORIGIN shop.example.com.\n  TXT x\n").records]
+        self.assertEqual(names, ["www.example.com", "www.example.com"])
+
     def test_cname_and_others(self):
         self.one('www CNAME example.net.\nwww TXT "x"', "error", "CNAME", "also has TXT")
         self.one("www CNAME example.net.\nwww CNAME example.org.", "error", "www CNAME example.org.", "only one CNAME")
