@@ -51,8 +51,8 @@ def draw(view, problems):
         mine = [(n, p) for n, p in enumerate(problems) if p.level == level]
         notes = []
         for n, p in mine:
-            link = ' <a href="%d">%s</a>' % (n, html.escape(p.fix.label)) if p.fix else ""
-            notes.append('<body id="dns-zone-check"><span>%s</span>%s</body>' % (html.escape(p.message, quote=False), link))
+            link = '<a href="%d">%s</a> ' % (n, html.escape(p.fix.label)) if p.fix else ""
+            notes.append('<body id="dns-zone-check">%s<span>%s</span></body>' % (link, html.escape(p.message, quote=False)))
         view.add_regions(
             key(level),
             [sublime.Region(p.start, p.end) for _, p in mine],

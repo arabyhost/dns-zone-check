@@ -12,7 +12,7 @@ jobs:
   checks:
     name: The checks, Python ${{ matrix.python }}
     runs-on: ubuntu-latest
-    container: python:${{ matrix.python }}-slim
+    container: python:${{ matrix.python }}
     strategy:
       fail-fast: false
       matrix:

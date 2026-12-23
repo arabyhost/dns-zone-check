@@ -4,7 +4,7 @@ Finds the mistakes in a DNS zone file before they are live: the dot that is miss
 of a name, the DMARC record that a semicolon cut in two, the second SPF record that switches off
 the first. A package for [Sublime Text](https://www.sublimetext.com/) 4.
 
-![A zone file in Sublime Text. Five lines are underlined, and beside each stands what is wrong and a link that repairs it.](docs/marks.png)
+![A zone file in Sublime Text. Five lines are underlined, and beside each stands what is wrong, with a link that repairs it where one can.](docs/marks.png)
 
 Nothing leaves your computer: the package reads the text and asks no server, not even DNS.
 
