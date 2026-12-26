@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 *.snap
+dist/
+build/
+*.egg-info/

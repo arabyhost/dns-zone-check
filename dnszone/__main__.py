@@ -30,10 +30,14 @@ def main(paths):
     return 1 if failed else 0
 
 
-if __name__ == "__main__":
+def run():
     if {"-h", "--help"} & set(sys.argv[1:]):
         print(__doc__)
         sys.exit(0)
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     sys.exit(main(sys.argv[1:]))
+
+
+if __name__ == "__main__":
+    run()

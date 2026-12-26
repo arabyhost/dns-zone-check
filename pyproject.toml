@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dns-zone-check"
+version = "1.0.3"
+description = "Finds the mistakes in a DNS zone file before they are live: names, CNAME, MX, SPF, DKIM and DMARC."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ArabyHost", email = "support@arabyhost.com" }]
+requires-python = ">=3.8"
+dependencies = []
+keywords = ["dns", "zone file", "bind", "spf", "dkim", "dmarc", "lint", "checker"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: Name Service (DNS)",
+    "Topic :: Communications :: Email",
+]
+
+[project.urls]
+Homepage = "https://arabyhost.com/en/tools/zone-file-checker/"
+Source = "https://github.com/arabyhost/dns-zone-check"
+Issues = "https://github.com/arabyhost/dns-zone-check/issues"
+
+[project.scripts]
+dns-zone-check = "dnszone.__main__:run"
+
+[tool.setuptools]
+packages = ["dnszone"]
