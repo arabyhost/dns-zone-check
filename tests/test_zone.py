@@ -210,6 +210,21 @@ class Mail(Case):
         self.none('@ TXT "v=spf1 a:mail.example.net/28 mx//64 ip6:2001:db8::/32 exists:%{i}.example.net redirect=_spf.example.net"')
         self.one("@ SPF \"v=spf1 -all\"", "error", "SPF", "Use TXT")
 
+    def test_the_same_spf_twice_is_one_record(self):
+        same = '@ TXT "v=spf1 mx -all"'
+        self.one(same + "\n" + same, "warning", same, "there twice")
+        other = '@ TXT "v=spf1 a -all"'
+        self.assertEqual([f[1:] for f in found("\n".join([same, other, same])) if f[0] == "error"], [(other, found(same + "\n" + other)[0][2])])
+
+    def test_spf_reads_nothing_after_all(self):
+        ten = " ".join("include:s%d.example" % n for n in range(10))
+        self.spf("v=spf1 %s redirect=s.example" % ten, "error", "at least 11")
+        self.none('@ TXT "v=spf1 %s -all redirect=s.example"' % ten)
+        self.none('@ TXT "v=spf1 %s redirect=s.example -all"' % ten)
+
+    def test_one_written_name_is_told_once(self):
+        self.one("www.example.com A 192.0.2.1\n    A 192.0.2.2\n    TXT hello", "error", "www.example.com", "The dot at the end is missing")
+
     def test_pieces_without_a_space(self):
         self.one('@ TXT "v=spf1 include:a.example.net" "include:b.example.net -all"', "error", '"v=spf1 include:a.example.net" "include:b.example.net -all"', "A space is missing")
 
@@ -217,10 +232,10 @@ class Mail(Case):
         self.spf("v=spf1 ip4:203.0.113.1include:a.example.net -all", "error", "A space is missing")
 
     def test_spf_lookups(self):
-        ten = " ".join("include:s%d.example.net" % n for n in range(10))
+        ten = " ".join("include:s%d.example" % n for n in range(10))
         self.none('@ TXT "v=spf1 %s -all"' % ten)
         self.spf("v=spf1 mx %s -all" % ten, "error", "at least 11")
-        inner = " ".join("include:s%d.example.net" % n for n in range(6))
+        inner = " ".join("include:s%d.example" % n for n in range(6))
         self.one('@ TXT "v=spf1 a mx exists:x.example.net include:_spf.example.com include:o.example.net -all"\n_spf TXT "v=spf1 %s ~all"' % inner, "error", '"v=spf1 a mx exists:x.example.net include:_spf.example.com include:o.example.net -all"', "at least 11")
 
     def test_spf_that_includes_itself(self):
@@ -228,6 +243,12 @@ class Mail(Case):
 
     def dmarc(self, text, level, words):
         self.one('_dmarc TXT "%s"' % text, level, '"%s"' % text, words)
+
+    def test_dmarc_elsewhere(self):
+        self.none('example.org._report._dmarc TXT "v=DMARC1;"')
+        self.none('*._report._dmarc TXT "v=DMARC1;"')
+        self.none('* TXT "v=DMARC1; p=reject"')
+        self.one('* TXT "v=DMARC1; p=block"', "error", '"v=DMARC1; p=block"', "none or quarantine or reject")
 
     def test_dmarc(self):
         self.none('_dmarc TXT "v=DMARC1; p=reject; sp=none; np=reject; adkim=s; aspf=r; fo=1:d:s; t=y; rua=mailto:a@example.com!10m,mailto:b@mail.example.com;"')

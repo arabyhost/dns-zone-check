@@ -27,7 +27,7 @@ source-code: https://github.com/arabyhost/dns-zone-check
 issues: https://github.com/arabyhost/dns-zone-check/issues
 
 base: core24
-version: '1.0.3'
+version: '1.0.4'
 grade: stable
 confinement: strict
 platforms:

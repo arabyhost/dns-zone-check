@@ -189,8 +189,13 @@ def _mail(name, records, zone, spf_records, found):
     texts = [(r, txt(r)) for r in records]
     base = "" if zone == UNKNOWN else zone
     several = OrderedDict((("SPF", mail.is_spf), ("DMARC", mail.is_dmarc)))
+    # “example.org._report._dmarc” allows the reports of example.org, and a wildcard answers for _dmarc too.
+    reports, star = "._report._dmarc." in name, name.startswith("*.")
     for what, test in several.items():
-        same = [r for r, text in texts if test(text)]
+        # The same text twice is one record for DNS.
+        same = [r for i, (r, text) in enumerate(texts) if test(text) and text not in [t for _, t in texts[:i]]]
+        if what == "DMARC" and (reports or star):
+            continue
         if what == "DMARC" and not name.startswith("_dmarc."):
             for r in same:
                 found.append(problem(r.owner, "Receivers look for DMARC at _dmarc.%s, not here." % name))
@@ -200,6 +205,8 @@ def _mail(name, records, zone, spf_records, found):
     for r, text in texts:
         if name.startswith("_dmarc."):
             faults = mail.dmarc(text, name, base)
+        elif star and not reports and mail.is_dmarc(text):
+            faults = mail.dmarc(text, "_dmarc." + name[2:], base)
         elif "._domainkey." in name + ".":
             faults = mail.dkim(text)
         elif mail.is_spf(text):
@@ -265,4 +272,5 @@ def check(text, origin=""):
             found.append(problem(empty[0].data[1], "“MX 0 .” says that this name takes no mail, so no other MX can stand beside it."))
         _mail(name, [r for r in kinds.get("TXT", []) if id(r) in good_texts], base, spf_records, found)
     found = [p._replace(fix=p.fix._replace(old=text[p.fix.start : p.fix.end])) if p.fix else p for p in found]
-    return sorted(found, key=lambda p: (p.start, p.end))
+    # Records that share one written name have its faults in common.
+    return sorted(OrderedDict.fromkeys(found), key=lambda p: (p.start, p.end))

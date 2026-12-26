@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dns-zone-check"
-version = "1.0.3"
+version = "1.0.4"
 description = "Finds the mistakes in a DNS zone file before they are live: names, CNAME, MX, SPF, DKIM and DMARC."
 readme = "README.md"
 license = "MIT"

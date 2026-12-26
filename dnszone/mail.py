@@ -20,10 +20,19 @@ def is_spf(text):
     return re.match(r"v=spf1( |$)", text, re.I) is not None
 
 
+def spf_read(text):
+    """The terms that a receiver reads: nothing after “all”, and no “redirect” beside it (RFC 7208, 5.1 and 6.1)."""
+    terms = text.split()[1:]
+    for i, term in enumerate(terms):
+        if re.match(r"[+\-~?]?all$", term, re.I):
+            return [t for t in terms[:i] if not t.lower().startswith("redirect=")]
+    return terms
+
+
 def spf_lookups(text, others, seen=()):
     """How many DNS questions a receiver has to ask, at least. Follows what the same zone holds."""
     total = 0
-    for term in text.split()[1:]:
+    for term in spf_read(text):
         m, mod = TERM.match(term), MODIFIER.match(term)
         name = m[2].lower() if m else mod[1].lower() if mod else ""
         if name not in ASKING:
