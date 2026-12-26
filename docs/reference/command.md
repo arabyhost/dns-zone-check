@@ -4,7 +4,7 @@
 
 % skip: a pattern
 ```text
-dns-zone-check FILE [FILE ...]
+dns-zone-check [--format text|sarif] FILE [FILE ...]
 ```
 
 `-` as a file reads from the pipe. The files have to be in UTF-8, which includes plain ASCII. Wildcards such as `zones/*.zone` are the work of your shell.
@@ -35,7 +35,9 @@ missing.zone: [Errno 2] No such file or directory: 'missing.zone'
 ended with 2
 ```
 
-There are no options and no configuration file. `python -m dnszone` is the same command.
+`--format sarif` writes one report in [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) for all files, with the line and column of each finding, for GitHub
+code scanning and other programs that read it. `--version` says the version, and `--help` shows examples. There is no configuration file.
+`python -m dnszone` is the same command.
 
 ## What it reads
 

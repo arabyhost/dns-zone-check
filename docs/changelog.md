@@ -1,5 +1,12 @@
 # Changes
 
+## 1.1.0
+
+27 December 2026. The checks are the same. New around them:
+
+- `--format sarif` writes the findings for GitHub code scanning and other programs, and `--version` says the version.
+- A hook for [pre-commit](howto/before-deploy.md#with-pre-commit) and a plugin for [MegaLinter](howto/before-deploy.md#in-megalinter).
+
 ## 1.0.4
 
 26 December 2026. Four answers were wrong:

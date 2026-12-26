@@ -60,7 +60,15 @@ $ dns-zone-check example.com.zone
 example.com.zone:9:22: error: The dot at the end is missing, so DNS reads mail.example.com.example.com.
 ```
 
-The command ends with 1 when it found an error, so it can stand in front of a deployment.
+The command ends with 1 when it found an error, so it can stand in front of a deployment. The
+[documentation](https://arabyhost.com/docs/dns-zone-check/) shows this for scripts, GitHub Actions and
+pre-commit, and `--format sarif` writes a report for GitHub code scanning. In
+[MegaLinter](https://megalinter.io/), add the plugin to `.mega-linter.yml`:
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/arabyhost/dns-zone-check/main/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml
+```
 
 In the browser, the same checks are on the [DNS zone file checker](https://arabyhost.com/en/tools/zone-file-checker/), and for
 many files at once there is an [extension for DuckDB](https://github.com/arabyhost/duckdb-zonefile).

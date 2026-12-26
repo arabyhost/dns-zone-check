@@ -55,6 +55,47 @@ $ dns-zone-check zones/*.zone | sed -E 's/^([^:]+):([0-9]+):([0-9]+): (error|war
 ::error file=zones/example.com.zone,line=9,col=22::The dot at the end is missing, so DNS reads mail.example.com.example.com.
 ```
 
+GitHub can also keep the mistakes under *Security › Code scanning*, and show there which ones are new. For that it reads a SARIF report:
+
+% skip: runs only on GitHub
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v7
+  - run: pipx run dns-zone-check --format sarif zones/*.zone > zones.sarif
+    continue-on-error: true
+  - uses: github/codeql-action/upload-sarif@v4
+    with:
+      sarif_file: zones.sarif
+```
+
+## In MegaLinter
+
+[MegaLinter](https://megalinter.io/) runs many checkers over a repository and writes one report. This plugin adds the zones to it. Name it in
+`.mega-linter.yml`:
+
+% skip: runs only in MegaLinter
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/arabyhost/dns-zone-check/main/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml
+```
+
+Put the hash of a commit in the place of `main`, and nothing changes until you change it. The plugin installs one fixed version of the command, and it
+reads a file when both are true:
+
+- The name ends with `.zone` or `.db`, or begins with `db.` or `zone.`.
+- The text has a SOA record, or a line with `$ORIGIN` or `$TTL`. So a database with the ending `.db` is left alone.
+
+An error fails the run, a warning does not. If MegaLinter writes a SARIF report, the mistakes are in it with their line and column, and GitHub can show
+them beside the code. To look at some folders only:
+
+% skip: runs only in MegaLinter
+```yaml
+DNS_ZONE_CHECK_FILTER_REGEX_INCLUDE: "(zones/)"
+```
+
 ## Before each commit
 
 Git runs a program of this name before each commit, if the file is executable:
@@ -78,6 +119,20 @@ $ git commit -m "New mail server"
 -:9:22: error: The dot at the end is missing, so DNS reads mail.example.com.example.com.
 ...
 in zones/example.com.zone
+```
+
+### With pre-commit
+
+[pre-commit](https://pre-commit.com/) installs such checks for everybody who works on a repository. In `.pre-commit-config.yaml`:
+
+% skip: tried in the tests of the repository
+```yaml
+repos:
+  - repo: https://github.com/arabyhost/dns-zone-check
+    rev: 1.1.0
+    hooks:
+      - id: dns-zone-check
+        files: ^zones/        # without this line: every file that ends with .zone
 ```
 
 ## With warnings as errors

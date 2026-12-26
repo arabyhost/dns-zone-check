@@ -1,0 +1,6 @@
+- id: dns-zone-check
+  name: DNS zone files
+  description: Finds the mistakes in DNS zone files before they are live. Runs offline and asks no DNS server.
+  entry: dns-zone-check
+  language: python
+  files: \.zone$

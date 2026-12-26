@@ -1,0 +1,69 @@
+---
+# MegaLinter plugin: DNS zone files.
+#
+#   PLUGINS:
+#     - https://raw.githubusercontent.com/arabyhost/dns-zone-check/main/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml
+#
+# Put the hash of a commit in the place of main, and the checks change only when you change the address.
+descriptor_id: DNS
+descriptor_type: format
+descriptor_flavors:
+  - all_flavors
+file_extensions:
+  - ".zone"
+  - ".db"
+file_names_regex:
+  - "db\\..+"
+  - "zone\\..+"
+file_contains_regex:
+  - '\bSOA\b'
+  - '^\$(ORIGIN|TTL)\b'
+linters:
+  - linter_name: dns-zone-check
+    name: DNS_ZONE_CHECK
+    linter_text: |
+      **dns-zone-check** finds the mistakes in a DNS zone file before they are live: a missing dot at the end of a name, a CNAME beside other records, wrong addresses, and SPF, DKIM and DMARC records that do not say what they should. Each finding is a sentence about what will happen.
+
+      It reads the files of BIND, NSD, Knot and PowerDNS and the exports of cPanel and Cloudflare. It runs offline and asks no DNS server.
+    linter_url: https://github.com/arabyhost/dns-zone-check
+    linter_repo: https://github.com/arabyhost/dns-zone-check
+    linter_rules_url: https://arabyhost.com/docs/dns-zone-check/reference/records/
+    linter_rules_configuration_url: https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter
+    linter_spdx_license: MIT
+    linter_speed: 5
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+    cli_help_arg_name: "--help"
+    cli_version_arg_name: "--version"
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^.+?:[0-9]+:[0-9]+: error: "
+    cli_lint_warnings_count: regex_count
+    cli_lint_warnings_regex: "(?m)^.+?:[0-9]+:[0-9]+: warning: "
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--format"
+      - "sarif"
+    examples:
+      - "dns-zone-check example.com.zone"
+      - "dns-zone-check db.example.com db.example.net"
+    native_install:
+      method: pip
+      packages:
+        - dns-zone-check==1.1.0
+      requires:
+        - runtime: python
+          version: ">=3.8"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    install:
+      dockerfile:
+        - |-
+          RUN python3 -m venv /venvs/dns-zone-check && \
+              /venvs/dns-zone-check/bin/pip install --no-cache-dir "dns-zone-check==1.1.0" && \
+              ln -sf /venvs/dns-zone-check/bin/dns-zone-check /usr/local/bin/dns-zone-check

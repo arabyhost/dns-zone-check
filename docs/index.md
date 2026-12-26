@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    description: dns-zone-check reads a DNS zone file and names the line that will not work, before it is live. Command, Python module and Sublime Text package.
+---
+
 # dns-zone-check
 
 A zone file is a text with the DNS records of a domain. A mistake in it is easy to make and hard to see: a dot is missing at the end of a name, and mail

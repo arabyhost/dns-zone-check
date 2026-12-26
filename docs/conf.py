@@ -33,14 +33,18 @@ exclude_patterns = ["_build"]
 highlight_language = "none"
 
 html_theme = "furo"
-html_title = "dns-zone-check"
+html_title = "dns-zone-check documentation"
 
-html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "https://arabyhost.com/docs/dns-zone-check/")
 html_show_sourcelink = False
+html_copy_source = False
 html_theme_options = {
     "source_repository": "https://github.com/arabyhost/dns-zone-check/",
     "source_branch": "main",
     "source_directory": "docs/",
+    "light_css_variables": {"color-brand-primary": "#0e4a50", "color-brand-content": "#115d59", "color-brand-visited": "#446369"},
+    "dark_css_variables": {"color-brand-primary": "#7ae7cf", "color-brand-content": "#7ae7cf", "color-brand-visited": "#b3cdca"},
+    "footer_icons": [{"name": "ArabyHost", "url": "https://arabyhost.com/en/", "html": "arabyhost.com", "class": ""}],
 }
 
 HEAD = """$ORIGIN example.com.

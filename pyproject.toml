@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dns-zone-check"
-version = "1.0.4"
+version = "1.1.0"
 description = "Finds the mistakes in a DNS zone file before they are live: names, CNAME, MX, SPF, DKIM and DMARC."
 readme = "README.md"
 license = "MIT"
@@ -25,6 +25,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://arabyhost.com/en/tools/zone-file-checker/"
+Documentation = "https://arabyhost.com/docs/dns-zone-check/"
 Source = "https://github.com/arabyhost/dns-zone-check"
 Issues = "https://github.com/arabyhost/dns-zone-check/issues"
 

@@ -2,4 +2,5 @@
 from .checks import check
 from .parser import Problem, Record, parse
 
+__version__ = "1.1.0"
 __all__ = ["check", "parse", "Problem", "Record"]
