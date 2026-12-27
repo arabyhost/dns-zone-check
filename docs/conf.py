@@ -53,7 +53,13 @@ $TTL 3600
 @ IN NS ns1.example.net.
 @ IN NS ns2.example.net.
 """
-SAID = set()
+
+
+def said(env):
+    """What the checker said on the pages read so far. Kept on the environment, because Sphinx may read pages in several processes."""
+    if not hasattr(env, "zone_said"):
+        env.zone_said = set()
+    return env.zone_said
 
 
 class Finds(SphinxDirective):
@@ -67,7 +73,7 @@ class Finds(SphinxDirective):
         problems = dnszone.check(("" if self.arguments else HEAD) + lines + "\n")
         if not problems:
             raise self.error("the checker finds nothing in: " + lines)
-        SAID.update(p.message for p in problems)
+        said(self.env).update(p.message for p in problems)
         block = nodes.literal_block(lines, lines, language="none")
         block["classes"].append("zone")
         return [block, *self.parse_text_to_nodes("\n".join(f"- *{p.level}*: {code(p.message)}" for p in problems))]
@@ -107,7 +113,7 @@ def sentences():
 
 def nothing_missing(app, env):
     for text, pattern in sentences():
-        if not any(re.search(pattern, said) for said in SAID):
+        if not any(re.search(pattern, sentence) for sentence in said(env)):
             logging.getLogger(__name__).warning("no page shows this sentence of the checker: %s", text)
 
 
@@ -115,5 +121,7 @@ def setup(app):
     app.add_directive("finds", Finds)
     app.add_directive("fields", Fields)
     app.connect("env-check-consistency", nothing_missing)
+    app.connect("env-merge-info", lambda app, env, docnames, other: said(env).update(said(other)))
     # The sentences are collected while the pages are read, so read all of them each time.
     app.connect("env-get-outdated", lambda app, env, added, changed, removed: env.found_docs)
+    return {"parallel_read_safe": True, "parallel_write_safe": True}
