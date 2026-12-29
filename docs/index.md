@@ -32,6 +32,10 @@ To check one zone without installing anything, there is [a page that does it in 
 
 Made by [ArabyHost](https://arabyhost.com/en/), a web host in Cairo. MIT licence.
 
+## بالعربية
+
+أداة تقرأ ملف منطقة DNS قبل نشره وتجد أخطاءه: نقطة ناقصة في آخر الاسم، أو سجل DMARC قطعته فاصلة منقوطة، أو سجل SPF ثانٍ يعطّل الأول. تعمل من سطر الأوامر وفي Python وداخل Sublime Text، ولا ترسل شيئًا خارج جهازك. من [عربي هوست](https://arabyhost.com/domain-registration/)، لحجز الدومينات والاستضافة.
+
 ```{toctree}
 :hidden:
 
